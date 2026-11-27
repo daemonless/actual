@@ -13,6 +13,7 @@ Self-hosted personal finance sync server (Actual Budget) on FreeBSD.
 
 | | |
 |---|---|
+| **Port** | 5006 |
 | **Registry** | `ghcr.io/daemonless/actual` |
 | **Source** | [https://github.com/actualbudget/actual](https://github.com/actualbudget/actual) |
 | **Website** | [https://actualbudget.org/](https://actualbudget.org/) |
@@ -44,6 +45,8 @@ services:
       - ACTUAL_DATA_DIR=/data  # Directory where Actual stores its account database, budget files and server config (under the /data volume)
     volumes:
       - "/containers/actual/data:/data"
+    ports:
+      - "5006:5006"
     # always (not unless-stopped) so FreeBSD's podman rc.d auto-starts it at boot
     restart: always
 ```
@@ -79,6 +82,7 @@ services:
     name: actual
     options:
       - container: 'args:--pull'
+      - expose: '5006:5006 proto:tcp'
     oci:
       user: root
       environment:
@@ -111,6 +115,10 @@ OPTION from=ghcr.io/daemonless/actual:${tag}
 Save the files above, then run `appjail-director up`.
 
 
+> [!WARNING]
+> Exposing ports in AppJail means that your service can be reached from remote hosts. If that is not your intention, do not expose the ports and communicate with the service using the jail's IPv4 address or hostname assigned by the virtual network.
+>
+> To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
 ### Bastille
 
@@ -137,6 +145,7 @@ services:
 ```
 
 Save as `bastille-compose.yml`, then run `bastille up`.
+Open `http://<server>:5006` from another machine (the server's own browser can't use a published port).
 
 ## Parameters
 
@@ -157,6 +166,12 @@ Save as `bastille-compose.yml`, then run `bastille up`.
 | Path | Description |
 |------|-------------|
 | `/data` | Application data — account database, budget files and server config |
+
+### Ports
+
+| Port | Protocol | Description |
+|------|----------|-------------|
+| `5006` | TCP | Web UI + sync API |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)

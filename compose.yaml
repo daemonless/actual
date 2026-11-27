@@ -31,7 +31,6 @@ services:
     image: ghcr.io/daemonless/actual:latest
     container_name: actual
     restart: unless-stopped
-    network_mode: host
 
     environment:
       - PUID=1000
@@ -44,3 +43,6 @@ services:
 
     volumes:
       - ./data:/data
+
+    ports:
+      - 5006:5006
