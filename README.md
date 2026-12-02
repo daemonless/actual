@@ -18,12 +18,8 @@ Self-hosted personal finance sync server (Actual Budget) on FreeBSD.
 | **Source** | [https://github.com/actualbudget/actual](https://github.com/actualbudget/actual) |
 | **Website** | [https://actualbudget.org/](https://actualbudget.org/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
-
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -120,6 +116,14 @@ Save the files above, then run `appjail-director up`.
 >
 > To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
+### Fjord
+
+Install and manage **Actual Budget** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install actual
+```
+
 ### Bastille
 
 > [!WARNING]
@@ -172,6 +176,11 @@ Open `http://<server>:5006` from another machine (the server's own browser can't
 | Port | Protocol | Description |
 |------|----------|-------------|
 | `5006` | TCP | Web UI + sync API |
+
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
