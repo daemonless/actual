@@ -62,18 +62,13 @@ WORKDIR /app
 # a RUN is not visible to later ones, so it is recorded in /tmp/app_version
 # here and copied into the runtime image as /app/version.
 #
-# If a token is mounted (CI), pass it via fetch's HTTP_AUTH so the API call gets
-# the authenticated rate limit on shared runner IPs; the git clone itself stays
-# unauthenticated (both repos are public). The `v[0-9]*` check turns a changed
-# release-naming scheme, a rate-limit JSON body or an empty token-mangled
+# Uses daemonless fetch (automatically uses /run/secrets/github_token when
+# mounted in CI); the git clone itself stays unauthenticated (repo is public).
+# The `v[0-9]*` check turns a changed release-naming scheme or an unexpected
 # response into a loud build failure instead of `git clone --branch ""`.
 RUN --mount=type=secret,id=github_token \
     set -eu; \
-    GITHUB_TOKEN=$(cat /run/secrets/github_token 2>/dev/null || echo ""); \
-    if [ -n "${GITHUB_TOKEN}" ]; then \
-      export HTTP_AUTH="basic:*:x-access-token:${GITHUB_TOKEN}"; \
-    fi; \
-    version="${ACTUAL_VERSION:-$(fetch -qo - "${UPSTREAM_URL}" | jq -r "${UPSTREAM_JQ}")}"; \
+    version="${ACTUAL_VERSION:-$(daemonless fetch --jq "${UPSTREAM_JQ}" "${UPSTREAM_URL}")}"; \
     case "${version}" in \
       v[0-9]*) ;; \
       *) echo "Unexpected upstream version '${version}' from ${UPSTREAM_URL} (${UPSTREAM_JQ}); expected a vX.Y.Z tag" >&2; exit 1 ;; \
@@ -290,7 +285,7 @@ LABEL org.opencontainers.image.title="Actual Budget" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="daemonless" \
       org.opencontainers.image.authors="daemonless" \
-      io.daemonless.category="Productivity" \
+      io.daemonless.category="Productivity & Docs" \
       io.daemonless.port="5006" \
       io.daemonless.volumes="/data" \
       io.daemonless.healthcheck-url="${HEALTHCHECK_ENDPOINT}" \

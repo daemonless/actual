@@ -4,7 +4,7 @@ x-daemonless:
   class: "service"
   title: "Actual Budget"
   icon: ":simple-actualbudget:"
-  category: "Productivity"
+  category: "Productivity & Docs"
   description: "Self-hosted personal finance sync server (Actual Budget) on FreeBSD."
   upstream_url: "https://github.com/actualbudget/actual"
   web_url: "https://actualbudget.org/"
